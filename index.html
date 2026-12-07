@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0A1730" id="theme-color" />
+    <meta name="description" content="A big, glanceable focus timer for your desktop." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Focus Timer" />
+    <title>25:00 Focus</title>
+    <link rel="icon" href="/focus-timer/icons/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/focus-timer/icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/focus-timer/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/focus-timer/manifest.webmanifest" />
+    <style>
+      html, body { background: #0a1730; color: #fff; margin: 0; }
+    </style>
+  </head>
+  <body class="mode-focus">
+    <div id="flash" class="flash" aria-hidden="true"></div>
+    <main>
+      <h1 class="sr-only">Focus Timer</h1>
+      <header>
+        <label class="task-label" for="task">What am I doing?</label>
+        <input
+          id="task"
+          class="task-input"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="done"
+        />
+      </header>
+      <section class="stage">
+        <p id="mode-label" class="mode-label" hidden>BREAK</p>
+        <p id="time" class="time" role="timer" aria-label="25 minutes and 0 seconds remaining">25:00</p>
+      </section>
+      <div class="readout">
+        <p id="amber-note" class="amber-note" hidden>Last 2 minutes</p>
+        <div
+          id="bar"
+          class="bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="1500"
+          aria-valuenow="1500"
+          aria-label="Time remaining"
+          aria-valuetext="25:00 remaining"
+        >
+          <span id="bar-fill" class="bar-fill"></span>
+        </div>
+      </div>
+      <footer>
+        <div class="controls">
+          <button id="start" class="primary" type="button">Start</button>
+          <button id="reset" class="ghost" type="button">Reset</button>
+        </div>
+        <div class="meta">
+          <p class="status">
+            <span id="today">0 focus blocks today</span>
+            <span class="dot" aria-hidden="true">·</span>
+            <span>Space starts and pauses</span>
+          </p>
+          <div class="tools">
+            <button id="settings-btn" class="tool" type="button">Settings</button>
+            <button id="popout" class="tool" type="button" hidden>Pop out</button>
+          </div>
+        </div>
+        <p id="test-note" class="test-note" hidden>Test mode: 5 second focus and break</p>
+      </footer>
+    </main>
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <form id="settings-form" novalidate>
+        <h2 id="settings-title">Settings</h2>
+        <label class="field">
+          Focus minutes (1–180)
+          <input id="focus-min" type="number" min="1" max="180" step="1" inputmode="numeric" required />
+        </label>
+        <label class="field">
+          Break minutes (1–60)
+          <input id="break-min" type="number" min="1" max="60" step="1" inputmode="numeric" required />
+        </label>
+        <p id="settings-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancel-settings" class="ghost" type="button">Cancel</button>
+          <button id="save-settings" class="primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="live" class="sr-only" role="status" aria-live="assertive"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
