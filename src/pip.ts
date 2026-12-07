@@ -18,63 +18,100 @@ declare global {
 }
 
 const PIP_CSS = `
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/focus-timer/fonts/inter-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/focus-timer/fonts/inter-latin-800.woff2") format("woff2");
+}
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   height: 100%;
-  background: #0A1730;
+  background-color: #002335;
+  background-image: linear-gradient(135deg, #002335 0%, #00426b 58%, #0b5583 100%);
   color: #fff;
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
 }
 body {
   display: flex;
   flex-direction: column;
-  padding: 0.7rem 0.9rem 0.8rem;
-  gap: 0.2rem;
+  padding: 0.55rem 0.75rem 0.65rem;
+  gap: 0.15rem;
 }
-body.break { background: #06382A; }
+body.break {
+  background-color: #84bd00;
+  background-image: linear-gradient(135deg, #84bd00 0%, #9fcf3d 100%);
+  color: #002335;
+}
+.top { display: flex; align-items: center; gap: 0.45rem; }
+.mark { width: 0.95rem; height: auto; flex: none; color: currentColor; }
 #task {
   margin: 0;
-  font-size: 1.15rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#task.empty { color: #E7EDF6; }
+#task.empty { opacity: 0.8; }
 #mode {
   margin: 0;
   text-align: center;
   letter-spacing: 0.16em;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #84bd00;
 }
+body.amber #mode,
+body.amber #note { color: #ffb020; }
+body.break #mode { color: #002335; }
 #time {
   margin: 0;
   flex: 1;
   display: grid;
   place-items: center;
-  font-size: 5.5rem;
-  font-weight: 700;
+  font-size: 4.4rem;
+  font-weight: 800;
   line-height: 0.85;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
-body.break #time { font-size: 4.6rem; }
+body.break #time { font-size: 3.8rem; }
 #bar {
-  height: 0.95rem;
+  height: 0.85rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: #002335;
   overflow: hidden;
 }
 #fill {
   display: block;
   height: 100%;
   width: 0%;
-  background: #fff;
+  background: #84bd00;
+  box-shadow: 0 0 12px rgba(132, 189, 0, 0.65);
 }
-body.amber #fill { background: #F0B429; }
+body.amber #fill { background: #ffb020; box-shadow: 0 0 12px rgba(255, 176, 32, 0.7); }
+body.break #bar { background: #e7f6b8; }
+body.break #fill { background: #002335; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body.amber #fill { animation: amber-pulse 1.5s ease-in-out infinite; }
+}
+@keyframes amber-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 176, 32, 0.35); }
+  50% { box-shadow: 0 0 16px rgba(255, 176, 32, 0.95); }
+}
 `;
 
 let pipDoc: Document | null = null;
@@ -92,7 +129,8 @@ export function syncPip(model: PipModel): void {
   if (!task || !mode || !time || !fill) return;
   task.textContent = model.task || 'What am I doing?';
   task.classList.toggle('empty', model.task.length === 0);
-  mode.hidden = model.mode !== 'break';
+  mode.hidden = false;
+  mode.textContent = model.mode === 'break' ? 'BREAK' : 'FOCUS';
   time.textContent = model.time;
   const pct = Math.min(100, Math.max(0, model.progress * 100));
   fill.style.width = `${pct}%`;
@@ -105,12 +143,14 @@ function buildPipDocument(doc: Document): void {
   const style = doc.createElement('style');
   style.textContent = PIP_CSS;
   doc.head.append(style);
+  const top = doc.createElement('div');
+  top.className = 'top';
   const task = doc.createElement('p');
   task.id = 'task';
+  top.append(task, markIcon(doc));
   const mode = doc.createElement('p');
   mode.id = 'mode';
-  mode.textContent = 'BREAK';
-  mode.hidden = true;
+  mode.textContent = 'FOCUS';
   const time = doc.createElement('p');
   time.id = 'time';
   const bar = doc.createElement('div');
@@ -118,7 +158,24 @@ function buildPipDocument(doc: Document): void {
   const fill = doc.createElement('span');
   fill.id = 'fill';
   bar.append(fill);
-  doc.body.replaceChildren(task, mode, time, bar);
+  doc.body.replaceChildren(top, mode, time, bar);
+}
+
+function markIcon(doc: Document): SVGSVGElement {
+  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'mark');
+  svg.setAttribute('viewBox', '619.152 183.067 88.416 120.656');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of [
+    'M619.152,224.901L619.152,303.723L707.568,303.723L707.568,251.730L653.267,251.730L639.623,265.378L693.924,265.378L693.924,290.075L632.800,290.075L632.800,211.998L619.152,224.901Z',
+    'M663.361,183.067L640.326,204.848L640.349,204.859L639.623,205.546L639.623,205.812L639.623,265.377L653.267,251.730L653.267,211.390L663.361,201.847L693.924,230.745L693.924,246.121L707.568,246.121L707.568,224.866L663.361,183.067Z',
+  ]) {
+    const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('fill', 'currentColor');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
 }
 
 export async function togglePip(model: PipModel, onChange: (open: boolean) => void): Promise<void> {

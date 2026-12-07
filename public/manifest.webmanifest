@@ -7,8 +7,8 @@
   "start_url": "/focus-timer/",
   "scope": "/focus-timer/",
   "display": "standalone",
-  "background_color": "#0A1730",
-  "theme_color": "#0A1730",
+  "background_color": "#002335",
+  "theme_color": "#00426B",
   "categories": ["productivity"],
   "launch_handler": {
     "client_mode": "navigate-existing"
