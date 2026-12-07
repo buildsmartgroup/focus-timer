@@ -211,9 +211,10 @@ function render(): void {
   document.body.classList.toggle('is-completing', snap.phase === 'completing');
   document.body.classList.toggle('is-amber', showAmber);
 
-  modeLabel.hidden = snap.mode !== 'break';
+  modeLabel.hidden = false;
+  modeLabel.textContent = snap.mode === 'break' ? 'BREAK' : 'FOCUS';
   amberNote.hidden = !showAmber;
-  if (themeMeta) themeMeta.setAttribute('content', snap.mode === 'break' ? '#06382A' : '#0A1730');
+  if (themeMeta) themeMeta.setAttribute('content', snap.mode === 'break' ? '#84BD00' : '#00426B');
 
   const ending = snap.phase === 'completing';
   startBtn.textContent = snap.phase === 'running' || ending ? 'Pause' : 'Start';

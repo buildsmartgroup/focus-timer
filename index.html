@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0A1730" id="theme-color" />
+    <meta name="theme-color" content="#00426B" id="theme-color" />
     <meta name="description" content="A big, glanceable focus timer for your desktop." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Focus Timer" />
@@ -13,27 +13,33 @@
     <link rel="apple-touch-icon" href="/focus-timer/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/focus-timer/manifest.webmanifest" />
     <style>
-      html, body { background: #0a1730; color: #fff; margin: 0; }
+      html, body { background: #002335; color: #fff; margin: 0; }
     </style>
   </head>
   <body class="mode-focus">
     <div id="flash" class="flash" aria-hidden="true"></div>
     <main>
       <h1 class="sr-only">Focus Timer</h1>
-      <header>
-        <label class="task-label" for="task">What am I doing?</label>
-        <input
-          id="task"
-          class="task-input"
-          type="text"
-          maxlength="120"
-          autocomplete="off"
-          spellcheck="false"
-          enterkeyhint="done"
-        />
+      <header class="top">
+        <div class="task-wrap">
+          <label class="task-label" for="task">What am I doing?</label>
+          <input
+            id="task"
+            class="task-input"
+            type="text"
+            maxlength="120"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+        </div>
+        <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="619.152 183.067 88.416 120.656" aria-hidden="true">
+          <path fill="currentColor" fill-rule="nonzero" d="M619.152,224.901L619.152,303.723L707.568,303.723L707.568,251.730L653.267,251.730L639.623,265.378L693.924,265.378L693.924,290.075L632.800,290.075L632.800,211.998L619.152,224.901Z"></path>
+          <path fill="currentColor" fill-rule="nonzero" d="M663.361,183.067L640.326,204.848L640.349,204.859L639.623,205.546L639.623,205.812L639.623,265.377L653.267,251.730L653.267,211.390L663.361,201.847L693.924,230.745L693.924,246.121L707.568,246.121L707.568,224.866L663.361,183.067Z"></path>
+        </svg>
       </header>
       <section class="stage">
-        <p id="mode-label" class="mode-label" hidden>BREAK</p>
+        <p id="mode-label" class="mode-label">FOCUS</p>
         <p id="time" class="time" role="timer" aria-label="25 minutes and 0 seconds remaining">25:00</p>
       </section>
       <div class="readout">

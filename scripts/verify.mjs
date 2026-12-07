@@ -188,9 +188,9 @@ async function screenshots(browser) {
   const mid = await readUi(page);
   assert(mid.fontSize > 140, `focus time is large (${mid.fontSize}px)`);
   assert(!mid.amber, 'mid-countdown bar is not amber');
-  assert(rgb(mid.bg) === 'rgb(10,23,48)', `focus background ${mid.bg}`);
-  assert(rgb(mid.bar) === 'rgb(255,255,255)', `focus bar ${mid.bar}`);
-  assert(mid.modeHidden, 'BREAK label hidden in focus');
+  assert(rgb(mid.bg) === 'rgb(0,35,53)', `focus background ${mid.bg}`);
+  assert(rgb(mid.bar) === 'rgb(132,189,0)', `focus bar ${mid.bar}`);
+  assert(mid.modeText === 'FOCUS' && !mid.modeHidden, 'FOCUS label is shown');
   assert(mid.title === `${mid.time} Focus`, `title ${mid.title}`);
   assert(mid.task === 'Price the deck boards', 'task is on screen');
   assert(mid.start === 'Pause', 'timer is running');
@@ -203,8 +203,8 @@ async function screenshots(browser) {
   await page.waitForTimeout(300);
   const amber = await readUi(page);
   assert(amber.amber, 'last two minutes uses the amber state');
-  assert(rgb(amber.bar) === 'rgb(240,180,41)', `amber bar ${amber.bar}`);
-  assert(rgb(amber.bg) === 'rgb(10,23,48)', 'background stays navy in the last two minutes');
+  assert(rgb(amber.bar) === 'rgb(255,176,32)', `amber bar ${amber.bar}`);
+  assert(rgb(amber.bg) === 'rgb(0,35,53)', 'background stays navy in the last two minutes');
   assert((await page.locator('#amber-note').innerText()) === 'Last 2 minutes', 'amber has a text label');
   assert(amber.title.endsWith('Focus'), `amber title ${amber.title}`);
   await shot(page, 'focus_last_two_minutes_amber.png');
@@ -221,9 +221,9 @@ async function screenshots(browser) {
   await page.waitForTimeout(600);
   const brk = await readUi(page);
   assert(brk.modeText === 'BREAK' && !brk.modeHidden, 'big BREAK label');
-  assert(rgb(brk.bg) === 'rgb(6,56,42)', `break background ${brk.bg}`);
+  assert(rgb(brk.bg) === 'rgb(132,189,0)', `break background ${brk.bg}`);
   assert(!brk.amber, 'break bar is not amber');
-  assert(rgb(brk.bar) === 'rgb(255,255,255)', `break bar ${brk.bar}`);
+  assert(rgb(brk.bar) === 'rgb(0,35,53)', `break bar ${brk.bar}`);
   assert(/^0[45]:\d{2}$/.test(brk.time), `break started near 5:00, saw ${brk.time}`);
   assert(brk.title === `${brk.time} Break`, `break title ${brk.title}`);
   assert(brk.today === '1 focus block today', `count after a focus block: ${brk.today}`);

@@ -1,16 +1,48 @@
 #!/usr/bin/env python3
-"""Draw simple timer icons. No third-party image libraries."""
+"""Rasterise the Buildsmart mark onto a navy icon. No third-party image libraries."""
 
-import math
 import struct
 import zlib
 from pathlib import Path
 
-NAVY = (10, 23, 48, 255)
+NAVY = (0, 66, 107, 255)  # #00426B
 WHITE = (255, 255, 255, 255)
-AMBER = (240, 180, 41, 255)
 CLEAR = (0, 0, 0, 0)
 OUT = Path(__file__).resolve().parents[1] / "public" / "icons"
+
+# viewBox="619.152 183.067 88.416 120.656"
+VB_X, VB_Y, VB_W, VB_H = 619.152, 183.067, 88.416, 120.656
+POLYGONS = [
+    [
+        (619.152, 224.901),
+        (619.152, 303.723),
+        (707.568, 303.723),
+        (707.568, 251.730),
+        (653.267, 251.730),
+        (639.623, 265.378),
+        (693.924, 265.378),
+        (693.924, 290.075),
+        (632.800, 290.075),
+        (632.800, 211.998),
+        (619.152, 224.901),
+    ],
+    [
+        (663.361, 183.067),
+        (640.326, 204.848),
+        (640.349, 204.859),
+        (639.623, 205.546),
+        (639.623, 205.812),
+        (639.623, 265.377),
+        (653.267, 251.730),
+        (653.267, 211.390),
+        (663.361, 201.847),
+        (693.924, 230.745),
+        (693.924, 246.121),
+        (707.568, 246.121),
+        (707.568, 224.866),
+        (663.361, 183.067),
+    ],
+]
 
 
 def chunk(tag: bytes, data: bytes) -> bytes:
@@ -38,50 +70,40 @@ def in_round_rect(nx: float, ny: float, radius: float) -> bool:
         return True
     cx = radius if nx < 0.5 else 1 - radius
     cy = radius if ny < 0.5 else 1 - radius
-    return (nx - cx) ** 2 + (ny - cy) ** 2 <= radius ** 2
+    return (nx - cx) ** 2 + (ny - cy) ** 2 <= radius**2
 
 
-def dist_to_segment(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
-    vx, vy = x2 - x1, y2 - y1
-    wx, wy = px - x1, py - y1
-    c1 = vx * wx + vy * wy
-    if c1 <= 0:
-        return math.hypot(px - x1, py - y1)
-    c2 = vx * vx + vy * vy
-    if c2 <= c1:
-        return math.hypot(px - x2, py - y2)
-    t = c1 / c2
-    return math.hypot(px - (x1 + t * vx), py - (y1 + t * vy))
+def point_in_poly(x: float, y: float, poly: list[tuple[float, float]]) -> bool:
+    inside = False
+    j = len(poly) - 1
+    for i, (xi, yi) in enumerate(poly):
+        xj, yj = poly[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def on_mark(vx: float, vy: float) -> bool:
+    return any(point_in_poly(vx, vy, poly) for poly in POLYGONS)
 
 
 def color_at(nx: float, ny: float, maskable: bool) -> tuple[int, int, int, int]:
-    if maskable:
-        bg = NAVY
-        nx = (nx - 0.5) / 0.66 + 0.5
-        ny = (ny - 0.5) / 0.66 + 0.5
-    elif in_round_rect(nx, ny, 0.2):
-        bg = NAVY
-    else:
+    if not maskable and not in_round_rect(nx, ny, 0.18):
         return CLEAR
-
-    d = math.hypot(nx - 0.5, ny - 0.5)
-    outer, inner = 0.36, 0.25
-    if inner <= d <= outer:
-        # Clockwise from 12 o'clock. An amber arc reads as time already spent.
-        ang = math.atan2(ny - 0.5, nx - 0.5)
-        clockwise = (ang + math.pi / 2 + 2 * math.pi) % (2 * math.pi)
-        return AMBER if clockwise < 1.15 else WHITE
-    # Hand points to about 1 o'clock and stops inside the ring.
-    hand = -math.pi / 2 + 0.65
-    reach = inner - 0.02
-    if dist_to_segment(nx, ny, 0.5, 0.5, 0.5 + math.cos(hand) * reach, 0.5 + math.sin(hand) * reach) <= 0.04:
-        return WHITE
-    if d <= 0.05:
-        return WHITE
-    return bg
+    span = 0.58 if maskable else 0.74
+    mark_h = span
+    mark_w = span * (VB_W / VB_H)
+    left = 0.5 - mark_w / 2
+    top = 0.5 - mark_h / 2
+    if not (left <= nx <= left + mark_w and top <= ny <= top + mark_h):
+        return NAVY
+    vx = VB_X + (nx - left) / mark_w * VB_W
+    vy = VB_Y + (ny - top) / mark_h * VB_H
+    return WHITE if on_mark(vx, vy) else NAVY
 
 
-def render(size: int, maskable: bool, samples: int = 4) -> bytes:
+def render(size: int, maskable: bool, samples: int = 3) -> bytes:
     buf = bytearray(size * size * 4)
     n = samples * samples
     for y in range(size):
@@ -107,7 +129,7 @@ def render(size: int, maskable: bool, samples: int = 4) -> bytes:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [
-        ("icon-32.png", 32, False, 3),
+        ("icon-32.png", 32, False, 4),
         ("icon-192.png", 192, False, 3),
         ("icon-512.png", 512, False, 2),
         ("icon-maskable-192.png", 192, True, 3),
